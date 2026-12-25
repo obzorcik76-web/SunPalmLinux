@@ -1,0 +1,800 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SunPalm OS — Лёгкий игровой дистрибутив на базе Ubuntu</title>
+  <style>
+    :root {
+      --bg-dark: #0d0b0e;
+      --bg-card: #161218;
+      --bg-card-hover: #1e1821;
+      --accent-orange: #ff6a00;
+      --accent-amber: #ff9e00;
+      --accent-pink: #ff2a7a;
+      --text-main: #ffffff;
+      --text-muted: #b0a8b5;
+      --border-glow: rgba(255, 106, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    body {
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(255, 106, 0, 0.16), transparent 40%),
+        radial-gradient(circle at 15% 45%, rgba(255, 42, 122, 0.12), transparent 45%),
+        var(--bg-dark);
+    }
+
+    /* Навигация */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(13, 11, 14, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-amber), var(--accent-orange), var(--accent-pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(255, 106, 0, 0.55);
+      font-size: 1.1rem;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-left: 28px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.25s;
+    }
+
+    nav a:hover {
+      color: var(--accent-amber);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+      color: #120c08;
+      box-shadow: 0 8px 28px rgba(255, 106, 0, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 34px rgba(255, 106, 0, 0.65);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Главный экран (Hero) */
+    .hero {
+      padding: 150px 24px 90px;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 106, 0, 0.14);
+      border: 1px solid var(--border-glow);
+      color: var(--accent-amber);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+      animation: fadeDown 0.8s ease forwards;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5.5vw, 4.4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 22px;
+      animation: fadeUp 0.9s ease forwards;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent-amber), var(--accent-orange), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 36px;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      line-height: 1.65;
+      animation: fadeUp 1.05s ease forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+      animation: fadeUp 1.2s ease forwards;
+    }
+
+    /* Анимированный макет рабочего стола в стиле Chrome Showcase */
+    .desktop-showcase {
+      position: relative;
+      max-width: 980px;
+      margin: 0 auto;
+      border-radius: 24px;
+      padding: 12px;
+      background: linear-gradient(145deg, rgba(255, 158, 0, 0.35), rgba(255, 42, 122, 0.25), rgba(255, 255, 255, 0.05));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 106, 0, 0.2);
+      transform: perspective(1200px) rotateX(4deg);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .desktop-showcase:hover {
+      transform: perspective(1200px) rotateX(0deg) scale(1.01);
+    }
+
+    .screen {
+      position: relative;
+      height: 460px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1b0a1a 0%, #6b1d2f 35%, #d94e1f 70%, #ff9e00 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Солнце и силуэт пальмы */
+    .sun {
+      position: absolute;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fff3b0, #ff9e00);
+      box-shadow: 0 0 80px rgba(255, 190, 60, 0.85);
+      animation: pulseSun 5s ease-in-out infinite alternate;
+    }
+
+    .horizon {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 115px;
+      background: #0b080c;
+      z-index: 2;
+    }
+
+    .palm-silhouette {
+      position: absolute;
+      bottom: 95px;
+      right: 18%;
+      font-size: 160px;
+      line-height: 1;
+      filter: brightness(0);
+      z-index: 3;
+      user-select: none;
+      animation: swayPalm 6s ease-in-out infinite alternate;
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 5;
+      background: rgba(13, 11, 14, 0.85);
+      padding: 8px 18px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: #eee;
+    }
+
+    /* Плавающие окна и док */
+    .floating-window {
+      position: relative;
+      z-index: 4;
+      width: 340px;
+      margin: 40px auto auto 48px;
+      background: rgba(22, 18, 24, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 158, 0, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: left;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: floatCard 4.5s ease-in-out infinite alternate;
+    }
+
+    .win-dots {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .win-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dock {
+      position: relative;
+      z-index: 5;
+      margin: 0 auto 14px;
+      padding: 10px 18px;
+      background: rgba(18, 14, 20, 0.82);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      display: flex;
+      gap: 14px;
+    }
+
+    .dock-item {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 106, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .dock-item:hover {
+      transform: translateY(-10px) scale(1.18);
+      box-shadow: 0 8px 20px rgba(255, 106, 0, 0.5);
+    }
+
+    /* Секции с «переплывающими» блоками в стиле Chrome */
+    section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 90px 24px;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .section-title h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .section-title p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Интерактивные вкладки (как на сайте Google Chrome) */
+    .chrome-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .tab-btn {
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+      color: #120c08;
+      border-color: transparent;
+      box-shadow: 0 6px 24px rgba(255, 106, 0, 0.4);
+    }
+
+    .tab-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 42px;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+      animation: slideSwap 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .tab-panel.active {
+      display: grid;
+    }
+
+    @media (max-width: 820px) {
+      .tab-panel.active {
+        grid-template-columns: 1fr;
+      }
+      .floating-window {
+        margin: 24px auto;
+        width: 88%;
+      }
+    }
+
+    .tab-info h3 {
+      font-size: 1.9rem;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .tab-info p {
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 22px;
+      font-size: 1.05rem;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 106, 0, 0.12);
+      border: 1px solid rgba(255, 106, 0, 0.3);
+      color: var(--accent-amber);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .tab-visual {
+      background: linear-gradient(145deg, #1f1722, #120e14);
+      border-radius: 18px;
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    /* Сетка карточек с анимацией выплывания */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 20px;
+      padding: 30px;
+      transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-glow);
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(255, 106, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-size: 0.96rem;
+    }
+
+    /* Анимация появления элементов при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(45px) scale(0.97);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Модальное окно загрузки */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #18131b;
+      border: 1px solid var(--border-glow);
+      border-radius: 22px;
+      max-width: 520px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      animation: fadeUp 0.35s ease;
+    }
+
+    .modal h3 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    .modal p {
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .specs-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: #ddd;
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideSwap {
+      from { opacity: 0; transform: translateX(35px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes floatCard {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-10px); }
+    }
+
+    @keyframes pulseSun {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.06); }
+    }
+
+    @keyframes swayPalm {
+      from { transform: rotate(-1.5deg); }
+      to { transform: rotate(2deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <div class="brand-icon">🌴</div>
+        <span>SunPalm OS</span>
+      </a>
+      <nav>
+        <a href="#showcase">Обзор</a>
+        <a href="#features">Возможности</a>
+        <a href="#apps">Программы</a>
+      </nav>
+      <button class="btn btn-primary" onclick="openModal()">Скачать Live ISO</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Главный блок -->
+    <section class="hero">
+      <div class="badge">Основано на базе Ubuntu • Полный Live ISO</div>
+      <h1>Яркий характер.<br /><span>Лёгкость и игры из коробки.</span></h1>
+      <p>
+        <strong>SunPalm OS</strong> — быстрый дистрибутив Linux с атмосферным закатным дизайном, неоновыми иконками Candy Icons и готовым набором инструментов для игр и мультимедиа без лишней нагрузки на систему.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="openModal()">⬇ Скачать SunPalm OS 1.0 (64-bit)</button>
+        <a href="#showcase" class="btn btn-secondary">Посмотреть возможности</a>
+      </div>
+
+      <!-- Интерактивный макет рабочего стола -->
+      <div class="desktop-showcase">
+        <div class="screen">
+          <div class="top-bar">
+            <span>Обзор</span>
+            <span>SunPalm OS 1.0</span>
+            <span>⚡ 100%</span>
+          </div>
+
+          <div class="floating-window">
+            <div class="win-dots">
+              <span style="background:#ff5f56"></span>
+              <span style="background:#ffbd2e"></span>
+              <span style="background:#27c93f"></span>
+            </div>
+            <div style="font-weight:700; font-size:1.05rem; margin-bottom:6px; color:#ff9e00;">Добро пожаловать в SunPalm OS</div>
+            <div style="font-size:0.86rem; color:#ccc; line-height:1.5;">
+              База: Ubuntu LTS (x86_64)<br />
+              Оформление: GNOME Dark + Candy Icons<br />
+              Игры: Steam, Wine 10.0, GNOME Games
+            </div>
+          </div>
+
+          <div class="sun"></div>
+          <div class="palm-silhouette">🌴</div>
+          <div class="horizon"></div>
+
+          <div class="dock">
+            <div class="dock-item" title="Firefox">🦊</div>
+            <div class="dock-item" title="Файлы">📁</div>
+            <div class="dock-item" title="Steam">🎮</div>
+            <div class="dock-item" title="VLC Медиаплеер">🎬</div>
+            <div class="dock-item" title="Wine 10">🍷</div>
+            <div class="dock-item" title="Терминал">💻</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секция с плавным переключением вкладок в стиле Google Chrome -->
+    <section id="showcase" class="reveal">
+      <div class="section-title">
+        <h2>Создан для комфорта и скорости</h2>
+        <p>Переключай вкладки, чтобы увидеть, как устроена SunPalm OS внутри.</p>
+      </div>
+
+      <div class="chrome-tabs">
+        <button class="tab-btn active" onclick="switchTab(0, this)">🎨 Дизайн и стиль</button>
+        <button class="tab-btn" onclick="switchTab(1, this)">🎮 Игры из коробки</button>
+        <button class="tab-btn" onclick="switchTab(2, this)">🚀 Надёжная база Ubuntu</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-0">
+        <div class="tab-info">
+          <h3>Закатная эстетика и неоновые значки</h3>
+          <p>
+            Тёмная тема GNOME с тёплыми оранжевыми акцентами бережёт глаза, а яркий набор значков <strong>Candy Icons</strong> делает интерфейс живым и современным. Фирменный экран загрузки и обои с пальмой создают единый стиль от включения ПК до рабочего стола.
+          </p>
+          <div class="pill-list">
+            <span class="pill">GNOME Dark</span>
+            <span class="pill">Candy Icons</span>
+            <span class="pill">Кастомный Plymouth</span>
+          </div>
+        </div>
+        <div class="tab-visual">
+          <div style="font-size:4rem; margin-bottom:14px;">🌅</div>
+          <div style="font-weight:700; font-size:1.2rem; margin-bottom:8px;">Готово с первой секунды</div>
+          <div style="color:var(--text-muted); font-size:0.95rem;">Никакой ручной настройки тем после установки — всё уже применено для каждого пользователя.</div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-1">
+        <div class="tab-info">
+          <h3>Запускай игры для Linux и Windows</h3>
+          <p>
+            В систему заранее интегрированы клиент <strong>Steam</strong>, свежий <strong>Wine 10.0</strong> с 32-битными библиотеками для запуска классических Windows-игр (включая GTA San Andreas), а также сборник лёгких настольных и аркадных игр GNOME.
+          </p>
+          <div class="pill-list">
+            <span class="pill">Steam</span>
+            <span class="pill">Wine 10.0 (i386 + x64)</span>
+            <span class="pill">15 игр GNOME</span>
+          </div>
+        </div>
+        <div class="tab-visual">
+          <div style="font-size:4rem; margin-bottom:14px;">🕹️</div>
+          <div style="font-weight:700; font-size:1.2rem; margin-bottom:8px;">Папка «Игры» в меню</div>
+          <div style="color:var(--text-muted); font-size:0.95rem;">Все игры аккуратно собраны в одном месте и готовы к запуску.</div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-2">
+        <div class="tab-info">
+          <h3>Стабильность Ubuntu и быстрый старт</h3>
+          <p>
+            SunPalm OS построена на чистой архитектуре <strong>Ubuntu</strong> без лишних фоновых служб и задержек при загрузке без интернета. Полная совместимость с тысячами пакетов <code>.deb</code> и удобный графический установщик в Live-режиме.
+          </p>
+          <div class="pill-list">
+            <span class="pill">Основано на Ubuntu</span>
+            <span class="pill">Live ISO режим</span>
+            <span class="pill">Быстрый старт офлайн</span>
+          </div>
+        </div>
+        <div class="tab-visual">
+          <div style="font-size:4rem; margin-bottom:14px;">⚡</div>
+          <div style="font-weight:700; 
+<div style="font-weight:700; font-size:1.2rem; margin-bottom:8px;">Работает даже на старых ПК</div>
+          <div style="color:var(--text-muted); font-size:0.95rem;">Поддержка как современных систем UEFI, так и классического Legacy BIOS.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="apps" class="reveal">
+      <div class="section-title">
+        <h2>Всё нужное уже установлено</h2>
+        <p>Никакого лишнего хлама — только проверенные программы на каждый день.</p>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-icon">🦊</div>
+          <h3>Mozilla Firefox</h3>
+          <p>Быстрый и современный браузер для серфинга, видео и веб-приложений сразу после первого запуска.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎬</div>
+          <h3>VLC Медиаплеер</h3>
+          <p>Воспроизводит любые форматы видео и музыки без необходимости искать и докачивать кодеки.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📦</div>
+          <h3>7-Zip и UnRAR</h3>
+          <p>Полная поддержка архивов .zip, .7z и .rar прямо из стандартного файлового менеджера GNOME.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🍷</div>
+          <h3>Wine 10.0 + Steam</h3>
+          <p>Готовая игровая среда для запуска как нативных игр из библиотеки Steam, так и Windows-приложений.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>SunPalm OS</strong> — пользовательский дистрибутив Linux, основанный на Ubuntu.</p>
+  </footer>
+
+  <div class="modal-backdrop" id="downloadModal" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3>Скачать SunPalm OS 1.0 (Live ISO)</h3>
+      <p>Образ можно запустить напрямую с флешки без установки или установить на диск через встроенный установщик.</p>
+      <div class="specs-box">
+        <strong>Рекомендуемые требования:</strong><br />
+        • Процессор: 64-битный (x86_64), от 2 ядер<br />
+        • Оперативная память: от 2 ГБ (рекомендуется 4 ГБ)<br />
+        • Свободное место на диске: от 15 ГБ<br />
+        • Запись на флешку: Ventoy, Rufus или BalenaEtcher
+      </div>
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+        <a href="https://drive.google.com/file/d/1qRl8M9t6t61oMkAVYO4Sv9Fuo8BXq-Sl/view?usp=drivesdk" target="_blank" class="btn btn-primary">Начать загрузку ISO (3.6 ГБ)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(index, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + index).classList.add('active');
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    function openModal() {
+      document.getElementById('downloadModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('downloadModal').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
